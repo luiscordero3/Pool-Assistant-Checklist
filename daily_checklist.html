@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pool Maintenance Checklist</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f7f6; padding: 20px; margin: 0; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 750px; }
+        h1 { text-align: center; color: #333; margin-top: 0; }
+        .report-info { display: flex; gap: 15px; margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border: 1px solid #eee; }
+        .report-info div { flex: 1; }
+        .report-info label { display: block; font-size: 11px; font-weight: bold; color: #007bff; text-transform: uppercase; margin-bottom: 5px; }
+        .report-info input { width: 100%; border: 1px solid #ccc; padding: 8px; border-radius: 4px; box-sizing: border-box; }
+        h3 { color: #007bff; margin-top: 30px; border-bottom: 2px solid #007bff; text-transform: uppercase; font-size: 1em; padding-bottom: 5px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { display: flex; flex-direction: column; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .task-row { display: flex; align-items: flex-start; cursor: pointer; }
+        .checkbox { width: 22px; height: 22px; border: 2px solid #007bff; border-radius: 4px; margin-right: 12px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+        .task-text { flex-grow: 1; color: #333; line-height: 1.5; font-size: 15px; }
+        .location-note { margin-top: 10px; margin-left: 34px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; outline: none; font-size: 14px; }
+        .checked .checkbox { background-color: #28a745; border-color: #28a745; }
+        .checked .checkbox::after { content: '✓'; color: #fff; font-weight: bold; }
+        .checked .task-text { text-decoration: line-through; color: #aaa; }
+        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
+        .print-btn { flex: 3; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .clear-btn { flex: 1; padding: 15px; background: #dc3545; color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        @media print { .btn-group { display: none; } body { padding: 0; } .container { box-shadow: none; max-width: 100%; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🗓️ Pool Assistant Checklist</h1>
+    <div class="report-info">
+        <div><label>Date</label><input type="date" id="reportDate"></div>
+        <div><label>Technician Name</label><input type="text" id="techName" placeholder="Enter Name"></div>
+    </div>
+    
+    <div id="checklist-container"></div> 
+    
+    <div class="btn-group">
+        <button id="printBtn" class="print-btn">💾 Save Final Report to PDF</button>
+        <button id="clearBtn" class="clear-btn">🗑️ Clear All</button>
+    </div>
+</div>
+
+<script>
+    // Using Backticks (``) to prevent "blank screen" crashes from hidden characters
+    const checklistData = [
+        { category: "1. Initial Morning/Final Afternoon Checks", tasks: [
+            `**Water Level** Verify water level is correct (mid-skimmer opening). If low or high, check the autofill and turn off fill line if necessary.`,
+            `**Check Barrels/Chemicals** Check Acid/Chlorine barrels. Target FC 2ppm (pools) 3ppm (spas). pH 7.2-7.6.`,
+            `**Check Rola Chems** Check for leaks, alerts or chemical parameter issues.`,
+            `**Check Pumps/Heaters** Verify temp. Filter pressures should be below 25psi.`,
+            `**Safety Checks** Check pool gates, drain covers, and lifesaving equipment.`,
+            `**Daily Logs** Complete the daily maintenance log with chemical readings.`
+        ]},
+        { category: "2. Poolside Cleaning", tasks: [
+            `**Clean Tile Line** Scrub/scrape pool tile line on pools/spas.`,
+            `**Spot Vac** Use Pool Blaster to spot vac ALL pools/spas.`,
+            `**Portable Vac** Use portable filtration vacuum to deep clean pool/spa floor.`,
+            `**Skimmers & Main Drain** Empty all skimmer baskets.`,
+            `**Deck/Coping** Sweep pool deck and organize furniture.`,
+            `**Clean Expansion Joints** Scrub expansion Joints on pool deck.`,
+            `**Clean Pool Deck** Auto scrub indoor pool deck or hose down outdoor deck.`,
+            `**Handrails** Wipe down handrails.`,
+            `**Furniture** Clean furniture with soapy water.`
+        ]},
+        { category: "3. Pump/Mechanical Room", tasks: [
+            `**Sweep Floor/Trash** Clean floor behind equipment. Empty trash.`,
+            `**Mop Floor** Mop floor of any chemical residue or water.`,
+            `**Equipment** Wipe down rolachems, filters, pumps, and pipes.`,
+            `**Backwash Filters:** Turn Heater OFF > Pump OFF > Backwash > Reset > Pump ON > Heater ON.`,
+            `**Empty Water Buckets** Empty standing water in test/bleed buckets.`
+        ]},
+        { category: "4. Projects", tasks: [
+            `Project Task 1`, `Project Task 2`, `Project Task 3`, `Project Task 4`, `Project Task 5`
+        ]}
+    ];
+
+    function renderChecklist() {
+        const container = document.getElementById('checklist-container');
+        container.innerHTML = ''; 
+        checklistData.forEach((section, sIdx) => {
+            const h3 = document.createElement('h3');
+            h3.textContent = section.category;
+            container.appendChild(h3);
+            const ul = document.createElement('ul');
+            section.tasks.forEach((task, tIdx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="task-row"><span class="checkbox"></span><span class="task-text">${task}</span></div>
+                    <input type="text" class="location-note" placeholder="Location/Notes...">
+                `;
+                ul.appendChild(li);
+            });
+            container.appendChild(ul);
+        });
+    }
+
+    function save() {
+        const checks = Array.from(document.querySelectorAll('li')).map(li => li.classList.contains('checked'));
+        const notes = Array.from(document.querySelectorAll('.location-note')).map(input => input.value);
+        const name = document.getElementById('techName').value;
+        localStorage.setItem('pool_save_data', JSON.stringify({ checks, notes, name }));
+    }
+
+    function load() {
+        const saved = localStorage.getItem('pool_save_data');
+        if (!saved) return;
+        const data = JSON.parse(saved);
+        document.getElementById('techName').value = data.name || '';
+        const items = document.querySelectorAll('li');
+        const notes = document.querySelectorAll('.location-note');
+        items.forEach((li, i) => { if (data.checks[i]) li.classList.add('checked'); });
+        notes.forEach((input, i) => { input.value = data.notes[i] || ''; });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderChecklist();
+        load();
+        document.getElementById('reportDate').valueAsDate = new Date();
+
+        document.getElementById('checklist-container').addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const li = e.target.closest('li');
+            if (li) { li.classList.toggle('checked'); save(); }
+        });
+
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('location-note') || e.target.id === 'techName') { save(); }
+        });
+
+        document.getElementById('printBtn').onclick = () => window.print();
+        document.getElementById('clearBtn').onclick = () => {
+            if (confirm("Clear all data for next shift?")) {
+                localStorage.removeItem('pool_save_data');
+                location.reload();
+            }
+        };
+    });
+</script>
+</body>
+</html>
